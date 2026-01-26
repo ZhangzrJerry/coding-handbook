@@ -1,52 +1,467 @@
 # GitHub 团队合作开发指南
 
+## 零、安装必须的依赖
+
+### 1. Git安装
+
+**Windows系统：**
+```bash
+# 方式一：下载Git官方安装包
+# 访问 https://git-scm.com/download/win 下载最新版本
+
+# 方式二：使用包管理器（推荐）
+# 使用 Chocolatey
+choco install git
+
+# 使用 Winget
+winget install --id Git.Git -e --source winget
+
+# 安装完成后验证
+git --version
+```
+
+**macOS系统：**
+```bash
+# 方式一：使用Homebrew（推荐）
+brew install git
+
+# 方式二：使用Xcode Command Line Tools
+xcode-select --install
+
+# 方式三：下载官方安装包
+# 访问 https://git-scm.com/download/mac
+
+# 验证安装
+git --version
+```
+
+**Linux系统：**
+```bash
+# Debian/Ubuntu
+sudo apt update
+sudo apt install git
+
+# Fedora
+sudo dnf install git
+
+# CentOS/RHEL
+sudo yum install git
+
+# Arch Linux
+sudo pacman -S git
+
+# 验证安装
+git --version
+```
+
+### 2. Git初始配置
+
+```bash
+# 设置用户名和邮箱（必须）
+git config --global user.name "Your Name"
+git config --global user.email "your_email@example.com"
+
+# 设置默认分支名称为main
+git config --global init.defaultBranch main
+
+# 设置默认编辑器
+git config --global core.editor "code --wait"  # VS Code
+# git config --global core.editor "vim"  # Vim
+# git config --global core.editor "nano"  # Nano
+
+# 启用颜色输出
+git config --global color.ui auto
+
+# 设置换行符处理（Windows用户重要）
+# Windows
+git config --global core.autocrlf true
+# macOS/Linux
+git config --global core.autocrlf input
+
+# 查看所有配置
+git config --list
+```
+
+### 3. 推荐安装的辅助工具
+
+**3.1 Git GUI工具（可选）**
+```bash
+# GitHub Desktop（适合初学者）
+# 下载：https://desktop.github.com/
+
+# GitKraken（功能强大）
+# 下载：https://www.gitkraken.com/
+
+# SourceTree（免费）
+# 下载：https://www.sourcetreeapp.com/
+
+# VS Code Git扩展（推荐）
+# - GitLens
+# - Git Graph
+# - Git History
+```
+
+**3.2 终端增强工具**
+```bash
+# Oh My Zsh（macOS/Linux）
+sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+
+# 启用Git插件（编辑 ~/.zshrc）
+# plugins=(git)
+
+# Git Bash增强（Windows）
+# 使用 Cmder 或 Windows Terminal
+```
+
+**3.3 Git命令行增强**
+```bash
+# 安装 git-extras（额外的Git命令）
+# macOS
+brew install git-extras
+
+# Ubuntu/Debian
+sudo apt install git-extras
+
+# 安装 tig（文本界面的Git浏览器）
+# macOS
+brew install tig
+
+# Ubuntu/Debian
+sudo apt install tig
+
+# 使用方法
+tig  # 在Git仓库目录中运行
+```
+
+### 4. 验证安装完成
+
+```bash
+# 检查Git版本
+git --version
+# 应显示：git version 2.x.x 或更高
+
+# 检查Git配置
+git config --global user.name
+git config --global user.email
+
+# 检查SSH（如果已配置）
+ssh -T git@github.com
+
+# 显示完整配置
+git config --list --show-origin
+```
+
+### 5. 常见问题排查
+
+**问题1：Git命令未找到**
+```bash
+# 确认Git已安装
+which git  # macOS/Linux
+where git  # Windows
+
+# 如果未找到，检查环境变量PATH
+echo $PATH  # macOS/Linux
+echo %PATH%  # Windows
+```
+
+**问题2：中文乱码**
+```bash
+# 设置Git正确显示中文
+git config --global core.quotepath false
+git config --global gui.encoding utf-8
+git config --global i18n.commit.encoding utf-8
+git config --global i18n.logoutputencoding utf-8
+
+# Windows额外设置
+export LESSCHARSET=utf-8  # 添加到 ~/.bashrc
+```
+
+**问题3：网络连接问题**
+```bash
+# 设置代理（如需要）
+git config --global http.proxy http://127.0.0.1:7890
+git config --global https.proxy https://127.0.0.1:7890
+
+# 取消代理
+git config --global --unset http.proxy
+git config --global --unset https.proxy
+
+# 增加超时时间
+git config --global http.postBuffer 524288000
+git config --global http.lowSpeedLimit 0
+git config --global http.lowSpeedTime 999999
+```
+
+### 6. 推荐的全局配置
+
+```bash
+# 创建快捷命令（alias）
+git config --global alias.st status
+git config --global alias.co checkout
+git config --global alias.br branch
+git config --global alias.ci commit
+git config --global alias.lg "log --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit"
+
+# 使用示例
+git st  # 等同于 git status
+git lg  # 美化的日志显示
+```
+
 ## 一、SSH密钥设置与配置
 
-### 1. 生成SSH密钥
+### 1. 生成SSH密钥（按操作系统）
+
+**Windows系统：**
 ```bash
+# 打开 Git Bash 或 PowerShell
+
+# 检查是否已有SSH密钥
+ls ~/.ssh
+# 或在PowerShell中
+dir $HOME\.ssh
+
+# 生成新的SSH密钥（推荐使用ed25519）
+ssh-keygen -t ed25519 -C "your_email@example.com"
+# 如果系统不支持ed25519，使用RSA
+ssh-keygen -t rsa -b 4096 -C "your_email@example.com"
+
+# 按提示操作：
+# 1. 保存位置：直接回车使用默认路径 C:\Users\你的用户名\.ssh\id_ed25519
+# 2. 设置密码：可选，建议设置以增加安全性
+```
+
+**macOS系统：**
+```bash
+# 打开终端（Terminal）
+
 # 检查是否已有SSH密钥
 ls -al ~/.ssh
 
-# 生成新的SSH密钥（使用工作邮箱）
+# 生成新的SSH密钥（推荐使用ed25519）
 ssh-keygen -t ed25519 -C "your_email@example.com"
-# 或使用RSA
+# 如果使用旧版macOS（<10.15），使用RSA
 ssh-keygen -t rsa -b 4096 -C "your_email@example.com"
 
-# 按提示操作（建议使用默认路径）
-# 可选：设置密码增加安全性
+# 按提示操作：
+# 1. 保存位置：直接回车使用默认路径 /Users/你的用户名/.ssh/id_ed25519
+# 2. 设置密码：可选，建议设置以增加安全性
 ```
 
-### 2. 将SSH密钥添加到ssh-agent
+**Linux系统：**
+```bash
+# 打开终端
+
+# 检查是否已有SSH密钥
+ls -al ~/.ssh
+
+# 生成新的SSH密钥（推荐使用ed25519）
+ssh-keygen -t ed25519 -C "your_email@example.com"
+# 如果系统不支持ed25519（非常旧的版本），使用RSA
+ssh-keygen -t rsa -b 4096 -C "your_email@example.com"
+
+# 按提示操作：
+# 1. 保存位置：直接回车使用默认路径 /home/你的用户名/.ssh/id_ed25519
+# 2. 设置密码：可选，建议设置以增加安全性
+```
+
+### 2. 将SSH密钥添加到ssh-agent（按操作系统）
+
+**Windows系统：**
+```bash
+# 方式一：使用Git Bash
+# 启动ssh-agent
+eval "$(ssh-agent -s)"
+
+# 添加SSH私钥
+ssh-add ~/.ssh/id_ed25519
+# 或
+ssh-add ~/.ssh/id_rsa
+
+# 方式二：使用PowerShell（Windows 10+）
+# 确保ssh-agent服务正在运行
+Get-Service ssh-agent | Set-Service -StartupType Automatic
+Start-Service ssh-agent
+
+# 添加SSH私钥
+ssh-add $HOME\.ssh\id_ed25519
+```
+
+**macOS系统：**
+```bash
+# macOS 12 (Monterey) 及更新版本
+# ssh-agent 自动运行，直接添加密钥
+
+# 添加SSH私钥到agent并保存到钥匙串
+ssh-add --apple-use-keychain ~/.ssh/id_ed25519
+# 或
+ssh-add --apple-use-keychain ~/.ssh/id_rsa
+
+# macOS 11 及更早版本
+ssh-add -K ~/.ssh/id_ed25519
+
+# 配置SSH自动加载密钥（推荐）
+# 创建或编辑 ~/.ssh/config 文件
+cat >> ~/.ssh/config << EOF
+Host *
+  AddKeysToAgent yes
+  UseKeychain yes
+  IdentityFile ~/.ssh/id_ed25519
+EOF
+```
+
+**Linux系统：**
 ```bash
 # 启动ssh-agent
 eval "$(ssh-agent -s)"
 
-# 添加SSH私钥到代理
+# 添加SSH私钥到agent
 ssh-add ~/.ssh/id_ed25519
 # 或
 ssh-add ~/.ssh/id_rsa
+
+# 配置SSH自动加载密钥（可选）
+# 编辑 ~/.ssh/config 文件
+mkdir -p ~/.ssh
+cat >> ~/.ssh/config << EOF
+Host github.com
+  AddKeysToAgent yes
+  IdentityFile ~/.ssh/id_ed25519
+EOF
+
+# 设置正确的权限
+chmod 600 ~/.ssh/config
 ```
 
 ### 3. 将SSH公钥添加到GitHub
+
+**Windows系统：**
 ```bash
-# 复制公钥内容
+# 方式一：使用Git Bash
 cat ~/.ssh/id_ed25519.pub
 # 或
 cat ~/.ssh/id_rsa.pub
+
+# 方式二：使用PowerShell
+Get-Content $HOME\.ssh\id_ed25519.pub
+# 或使用type命令
+type $HOME\.ssh\id_ed25519.pub
+
+# 方式三：使用clip命令直接复制到剪贴板
+clip < ~/.ssh/id_ed25519.pub  # Git Bash
+Get-Content $HOME\.ssh\id_ed25519.pub | clip  # PowerShell
 ```
 
-**在GitHub添加公钥：**
-1. 登录GitHub → Settings → SSH and GPG keys
-2. 点击 "New SSH key"
-3. 标题：自定义名称（如 "Work Laptop"）
-4. 密钥类型：保持默认
-5. 粘贴复制的公钥内容
-6. 点击 "Add SSH key"
-
-### 4. 测试SSH连接
+**macOS系统：**
 ```bash
+# 方式一：查看并手动复制
+cat ~/.ssh/id_ed25519.pub
+# 或
+cat ~/.ssh/id_rsa.pub
+
+# 方式二：直接复制到剪贴板（推荐）
+pbcopy < ~/.ssh/id_ed25519.pub
+# 或
+pbcopy < ~/.ssh/id_rsa.pub
+
+# 复制后会提示：公钥已复制到剪贴板
+```
+
+**Linux系统：**
+```bash
+# 方式一：查看并手动复制
+cat ~/.ssh/id_ed25519.pub
+# 或
+cat ~/.ssh/id_rsa.pub
+
+# 方式二：使用xclip复制到剪贴板（需先安装xclip）
+# Ubuntu/Debian
+sudo apt install xclip
+xclip -selection clipboard < ~/.ssh/id_ed25519.pub
+
+# Fedora
+sudo dnf install xclip
+xclip -selection clipboard < ~/.ssh/id_ed25519.pub
+
+# 方式三：使用xsel（替代工具）
+sudo apt install xsel
+xsel --clipboard < ~/.ssh/id_ed25519.pub
+```
+
+**在GitHub添加公钥（所有系统通用）：**
+1. 登录GitHub账号
+2. 点击右上角头像 → Settings（设置）
+3. 左侧菜单选择 "SSH and GPG keys"
+4. 点击绿色按钮 "New SSH key"
+5. 填写信息：
+   - **Title（标题）**：自定义名称，如 "Work Laptop - Windows" 或 "Personal MacBook"
+   - **Key type（密钥类型）**：保持默认 "Authentication Key"
+   - **Key（密钥）**：粘贴复制的公钥内容（以 `ssh-ed25519` 或 `ssh-rsa` 开头）
+6. 点击 "Add SSH key" 按钮
+7. 如提示，输入GitHub密码确认
+
+### 4. 测试SSH连接（所有系统通用）
+
+```bash
+# 测试SSH连接
 ssh -T git@github.com
-# 看到 "Hi username! You've successfully authenticated..." 表示成功
+
+# 首次连接会提示：
+# The authenticity of host 'github.com (IP地址)' can't be established.
+# 输入 yes 继续
+
+# 成功连接后会显示：
+# Hi username! You've successfully authenticated, but GitHub does not provide shell access.
+
+# 如果连接失败，使用详细模式排查
+ssh -vT git@github.com
+```
+
+### 5. 常见SSH问题排查
+
+**问题1：ssh-add报错"Could not open a connection to your authentication agent"**
+```bash
+# Windows (Git Bash)
+eval $(ssh-agent -s)
+ssh-add ~/.ssh/id_ed25519
+
+# Windows (PowerShell)
+Start-Service ssh-agent
+ssh-add $HOME\.ssh\id_ed25519
+
+# macOS/Linux
+eval "$(ssh-agent -s)"
+ssh-add ~/.ssh/id_ed25519
+```
+
+**问题2：Permission denied (publickey)**
+```bash
+# 1. 确认SSH密钥已添加到ssh-agent
+ssh-add -l
+
+# 2. 确认公钥已添加到GitHub
+# 访问 https://github.com/settings/keys 检查
+
+# 3. 检查SSH配置文件权限（Linux/macOS）
+chmod 700 ~/.ssh
+chmod 600 ~/.ssh/id_ed25519
+chmod 644 ~/.ssh/id_ed25519.pub
+
+# 4. 测试详细输出
+ssh -vT git@github.com
+```
+
+**问题3：macOS钥匙串问题（密码重复输入）**
+```bash
+# 将SSH密钥添加到macOS钥匙串
+ssh-add --apple-use-keychain ~/.ssh/id_ed25519
+
+# 配置~/.ssh/config自动加载
+cat >> ~/.ssh/config << EOF
+Host *
+  AddKeysToAgent yes
+  UseKeychain yes
+  IdentityFile ~/.ssh/id_ed25519
+EOF
 ```
 
 ## 二、仓库连接与初始化
