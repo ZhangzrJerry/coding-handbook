@@ -171,16 +171,19 @@ git config --global core.quotepath false
 git config --global gui.encoding utf-8
 git config --global i18n.commit.encoding utf-8
 git config --global i18n.logoutputencoding utf-8
+```
 
-# Windows额外设置
-export LESSCHARSET=utf-8  # 添加到 ~/.bashrc
+**Windows额外设置（Shell环境变量）：**
+```bash
+# 添加到 ~/.bashrc 或 ~/.bash_profile
+export LESSCHARSET=utf-8
 ```
 
 **问题3：网络连接问题**
 ```bash
-# 设置代理（如需要）
-git config --global http.proxy http://127.0.0.1:7890
-git config --global https.proxy https://127.0.0.1:7890
+# 设置代理（如需要，替换为您的代理地址和端口）
+git config --global http.proxy http://proxy-server:port
+git config --global https.proxy https://proxy-server:port
 
 # 取消代理
 git config --global --unset http.proxy
@@ -278,7 +281,8 @@ ssh-add ~/.ssh/id_ed25519
 ssh-add ~/.ssh/id_rsa
 
 # 方式二：使用PowerShell（Windows 10+）
-# 确保ssh-agent服务正在运行
+# 注意：设置自动启动会使ssh-agent持续运行，这可能带来安全风险
+# 仅在个人开发机器上使用，不建议在共享或公共机器上使用
 Get-Service ssh-agent | Set-Service -StartupType Automatic
 Start-Service ssh-agent
 
@@ -301,6 +305,7 @@ ssh-add -K ~/.ssh/id_ed25519
 
 # 配置SSH自动加载密钥（推荐）
 # 创建或编辑 ~/.ssh/config 文件
+# 注意：macOS使用 `Host *` 配合钥匙串功能，对所有SSH连接有效
 cat >> ~/.ssh/config << EOF
 Host *
   AddKeysToAgent yes
@@ -321,6 +326,7 @@ ssh-add ~/.ssh/id_rsa
 
 # 配置SSH自动加载密钥（可选）
 # 编辑 ~/.ssh/config 文件
+# 注意：Linux通常针对特定主机配置，如只为GitHub设置
 mkdir -p ~/.ssh
 cat >> ~/.ssh/config << EOF
 Host github.com
@@ -421,7 +427,7 @@ ssh -vT git@github.com
 **问题1：ssh-add报错"Could not open a connection to your authentication agent"**
 ```bash
 # Windows (Git Bash)
-eval $(ssh-agent -s)
+eval "$(ssh-agent -s)"
 ssh-add ~/.ssh/id_ed25519
 
 # Windows (PowerShell)
